@@ -1,23 +1,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
-
-type Topic = "ai" | "engineering" | "creative" | "diy";
-type Meal = "BREAKFAST" | "LUNCH" | "DINNER";
-type View = "today" | "saved";
-
-type Video = {
-  id: string;
-  meal: Meal;
-  emoji: string;
-  topic: Topic;
-  topicLabel: string;
-  title: string;
-  creator: string;
-  description: string;
-  duration: string;
-  url: string;
-};
+import type { SavedPlan, Topic, Video, View } from "./types/types";
+import VideoCard from "./components/VideoCard";
+import DayPlanner from "./components/DayPlanner";
+import { getMenus } from "./services/api";
 
 const topics: { id: Topic; label: string }[] = [
   { id: "ai", label: "AI & ML" },
@@ -26,207 +13,94 @@ const topics: { id: Topic; label: string }[] = [
   { id: "diy", label: "Cute DIY & gadgets" },
 ];
 
-const menus: Video[][] = [
-  [
-    {
-      id: "neural-networks",
-      meal: "BREAKFAST",
-      emoji: "🧠",
-      topic: "ai",
-      topicLabel: "AI & ML",
-      title: "But what is a neural network?",
-      creator: "3Blue1Brown",
-      description: "A visual introduction to the ideas behind neural networks.",
-      duration: "19 min",
-      url: "https://www.youtube.com/watch?v=aircAruvnKk",
-    },
-    {
-      id: "clean-code",
-      meal: "LUNCH",
-      emoji: "🛠️",
-      topic: "engineering",
-      topicLabel: "Software engineering",
-      title: "Make your code easier to change",
-      creator: "ArjanCodes",
-      description: "Explore clean code, design choices, and maintainability.",
-      duration: "12 min",
-      url: "https://www.youtube.com/@ArjanCodes",
-    },
-    {
-      id: "diy-camera",
-      meal: "DINNER",
-      emoji: "🌼",
-      topic: "diy",
-      topicLabel: "Cute DIY & gadgets",
-      title: "A tiny DIY digital camera",
-      creator: "Creative maker inspiration",
-      description: "Discover cute camera projects and clever handmade gadgets.",
-      duration: "Cozy watch",
-      url: "https://www.youtube.com/results?search_query=mewtru+DIY+digital+camera",
-    },
-  ],
-  [
-    {
-      id: "ai-research",
-      meal: "BREAKFAST",
-      emoji: "✨",
-      topic: "ai",
-      topicLabel: "AI research",
-      title: "AI research that makes you say wow",
-      creator: "Two Minute Papers",
-      description: "Discover surprising ideas from recent AI research.",
-      duration: "Short videos",
-      url: "https://www.youtube.com/@TwoMinutePapers",
-    },
-    {
-      id: "url-journey",
-      meal: "LUNCH",
-      emoji: "⚡",
-      topic: "engineering",
-      topicLabel: "How software works",
-      title: "What happens when you type a URL?",
-      creator: "Fireship",
-      description: "Follow the journey from your browser to a website.",
-      duration: "Quick watch",
-      url: "https://www.youtube.com/results?search_query=Fireship+what+happens+when+you+type+a+URL",
-    },
-    {
-      id: "creative-code",
-      meal: "DINNER",
-      emoji: "🎨",
-      topic: "creative",
-      topicLabel: "Creative coding",
-      title: "Turn code into something playful",
-      creator: "Creative coding",
-      description: "Explore interactive art, web toys, and visual experiments.",
-      duration: "Creative break",
-      url: "https://www.youtube.com/results?search_query=creative+coding+interactive+web+art",
-    },
-  ],
-  [
-    {
-      id: "ml-intuition",
-      meal: "BREAKFAST",
-      emoji: "📊",
-      topic: "ai",
-      topicLabel: "AI & ML",
-      title: "Machine learning, made intuitive",
-      creator: "StatQuest",
-      description: "Build your understanding of machine learning concepts.",
-      duration: "Video menu",
-      url: "https://www.youtube.com/@statquest",
-    },
-    {
-      id: "database-internals",
-      meal: "LUNCH",
-      emoji: "🧩",
-      topic: "engineering",
-      topicLabel: "Backend & performance",
-      title: "What happens inside a database?",
-      creator: "Hussein Nasser",
-      description: "Explore the systems and trade-offs behind backend software.",
-      duration: "Deep dive",
-      url: "https://www.youtube.com/@hnasr",
-    },
-    {
-      id: "cute-gadgets",
-      meal: "DINNER",
-      emoji: "🤖",
-      topic: "diy",
-      topicLabel: "Cute DIY & gadgets",
-      title: "Tiny gadgets worth dreaming about",
-      creator: "DIY electronics inspiration",
-      description: "Collect ideas for a future project of your own.",
-      duration: "Maker inspo",
-      url: "https://www.youtube.com/results?search_query=cute+DIY+desk+gadgets",
-    },
-  ],
-];
-
 function readSavedVideos(): Video[] {
   try {
-    return JSON.parse(localStorage.getItem("curio-saved") ?? "[]") as Video[];
+    return JSON.parse(
+      localStorage.getItem("curio-saved") ?? "[]"
+    ) as Video[];
   } catch {
     return [];
   }
 }
 
-function VideoCard({
-  video,
-  isSaved,
-  onToggleSave,
-}: {
-  video: Video;
-  isSaved: boolean;
-  onToggleSave: (video: Video) => void;
-}) {
-  return (
-    <article className="video-card">
-      <div className={`thumbnail ${video.meal.toLowerCase()}`}>
-        <span className="meal-tag">{video.meal}</span>
-        <span className="thumbnail-emoji" aria-hidden="true">
-          {video.emoji}
-        </span>
-        <span className="duration">{video.duration}</span>
-      </div>
-
-      <div className="card-content">
-        <span className="topic-label">{video.topicLabel}</span>
-        <h3>{video.title}</h3>
-        <p className="description">{video.description}</p>
-        <p className="creator">A little pick from · {video.creator}</p>
-
-        <div className="card-actions">
-          <a
-            className="watch-button"
-            href={video.url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Watch video ↗
-          </a>
-          <button
-            className={`save-button ${isSaved ? "is-saved" : ""}`}
-            onClick={() => onToggleSave(video)}
-            aria-label={isSaved ? "Remove saved video" : "Save video"}
-            aria-pressed={isSaved}
-          >
-            {isSaved ? "♥" : "♡"}
-          </button>
-        </div>
-      </div>
-    </article>
-  );
+function readSavedPlans(): SavedPlan[] {
+  try {
+    return JSON.parse(
+      localStorage.getItem("curio-plans") ?? "[]"
+    ) as SavedPlan[];
+  } catch {
+    return [];
+  }
 }
 
 export default function App() {
-  const [menuIndex, setMenuIndex] = useState(
-    new Date().getDate() % menus.length,
-  );
-  const [view, setView] = useState<View>("today");
+  const [menus, setMenus] = useState<Video[][]>([]);
+  const [menuIndex, setMenuIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState("");
+
+  const [view, setView] = useState<View>("plan");
+
   const [activeTopics, setActiveTopics] = useState<Topic[]>([
     "ai",
     "engineering",
     "creative",
     "diy",
   ]);
-  const [savedVideos, setSavedVideos] = useState<Video[]>(readSavedVideos);
+
+  const [savedVideos, setSavedVideos] =
+    useState<Video[]>(readSavedVideos);
+  const [savedPlans, setSavedPlans] =
+    useState<SavedPlan[]>(readSavedPlans);
+  const [activeSavedPlan, setActiveSavedPlan] =
+    useState<SavedPlan | null>(null);
+
   const [reflection, setReflection] = useState(
-    () => localStorage.getItem("curio-reflection") ?? "",
+    () => localStorage.getItem("curio-reflection") ?? ""
   );
+
   const [toast, setToast] = useState("");
 
+  // Fetch menus through the API service
+  useEffect(() => {
+    async function loadMenus() {
+      try {
+        const data = await getMenus();
+
+        setMenus(data);
+        setMenuIndex(new Date().getDate() % data.length);
+      } catch (error) {
+        setApiError("Unable to load menus from the server.");
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadMenus();
+  }, []);
+
+  // Save favorite videos
   useEffect(() => {
     localStorage.setItem("curio-saved", JSON.stringify(savedVideos));
   }, [savedVideos]);
 
   useEffect(() => {
+    localStorage.setItem("curio-plans", JSON.stringify(savedPlans));
+  }, [savedPlans]);
+
+  // Save daily reflection
+  useEffect(() => {
     localStorage.setItem("curio-reflection", reflection);
   }, [reflection]);
 
+  // Filter today's videos by selected topics
   const todaysVideos = useMemo(
-    () => menus[menuIndex].filter((video) => activeTopics.includes(video.topic)),
-    [menuIndex, activeTopics],
+    () =>
+      menus[menuIndex]?.filter((video) =>
+        activeTopics.includes(video.topic)
+      ) ?? [],
+    [menus, menuIndex, activeTopics]
   );
 
   function showToast(message: string) {
@@ -238,20 +112,45 @@ export default function App() {
     setActiveTopics((current) =>
       current.includes(topic)
         ? current.filter((item) => item !== topic)
-        : [...current, topic],
+        : [...current, topic]
     );
   }
 
   function toggleSave(video: Video) {
-    const alreadySaved = savedVideos.some((item) => item.id === video.id);
+    const alreadySaved = savedVideos.some(
+      (item) => item.id === video.id
+    );
 
     setSavedVideos((current) =>
       alreadySaved
         ? current.filter((item) => item.id !== video.id)
-        : [...current, video],
+        : [...current, video]
     );
 
-    showToast(alreadySaved ? "Removed from your watchlist" : "Saved for later ♥");
+    showToast(
+      alreadySaved
+        ? "Removed from your watchlist"
+        : "Saved for later ♥"
+    );
+  }
+
+  function savePlan(savedPlan: SavedPlan) {
+    setSavedPlans((current) => {
+      const exists = current.some((item) => item.id === savedPlan.id);
+      return exists
+        ? current.map((item) =>
+            item.id === savedPlan.id ? savedPlan : item
+          )
+        : [savedPlan, ...current];
+    });
+    setActiveSavedPlan(savedPlan);
+    showToast("Plan saved for later ♥");
+  }
+
+  function deleteSavedPlan(id: string) {
+    setSavedPlans((current) => current.filter((item) => item.id !== id));
+    if (activeSavedPlan?.id === id) setActiveSavedPlan(null);
+    showToast("Saved plan removed");
   }
 
   const dateLabel = new Intl.DateTimeFormat("en", {
@@ -263,17 +162,25 @@ export default function App() {
   return (
     <main className="app-shell">
       <div className="page-container">
+
         <header className="topbar">
           <a className="brand" href="#" aria-label="Curio Café home">
             <span className="brand-icon">☕</span>
             <span>curio café</span>
           </a>
+
           <div className="topbar-right">
-            <span className="desktop-note">Curiosity, served daily</span>
+            <span className="desktop-note">
+              Curiosity, served daily
+            </span>
+
             <button
               className="secondary-button"
+              disabled={loading || menus.length === 0}
               onClick={() => {
-                setMenuIndex((current) => (current + 1) % menus.length);
+                setMenuIndex(
+                  (current) => (current + 1) % menus.length
+                );
                 setView("today");
                 showToast("A fresh menu, coming right up ☕");
               }}
@@ -285,19 +192,26 @@ export default function App() {
 
         <section className="hero">
           <div className="hero-copy">
-            <span className="eyebrow">Your tiny corner of the internet</span>
+            <span className="eyebrow">
+              Your tiny corner of the internet
+            </span>
+
             <h1>
-              A little less scrolling.
+              Make space for
               <br />
-              A little more <span>wonder.</span>
+              what <span>matters.</span>
             </h1>
+
             <p>
-              Three little invitations to explore. Something for breakfast,
-              something for lunch, something for winding down. No homework.
-              Just curiosity.
+              A thoughtful plan for the time you have, shaped around what you
+              want to do. No pressure, just a little more room for wonder.
             </p>
-            <p className="date-note">{dateLabel} · Take what you like.</p>
+
+            <p className="date-note">
+              {dateLabel} · Take what you like.
+            </p>
           </div>
+
           <div className="hero-art" aria-hidden="true">
             <span className="spark spark-one">✦</span>
             <span className="spark spark-two">✿</span>
@@ -308,20 +222,42 @@ export default function App() {
 
         <nav className="view-tabs" aria-label="Video views">
           <button
+            className={view === "plan" ? "tab active" : "tab"}
+            onClick={() => setView("plan")}
+          >
+            Plan my day
+          </button>
+
+          <button
             className={view === "today" ? "tab active" : "tab"}
             onClick={() => setView("today")}
           >
-            Today's menu
+            Explore videos
           </button>
+
           <button
             className={view === "saved" ? "tab active" : "tab"}
             onClick={() => setView("saved")}
           >
-            Saved for later <span className="count">{savedVideos.length}</span>
+            Saved for later{" "}
+            <span className="count">{savedVideos.length}</span>
+          </button>
+
+          <button
+            className={view === "plans" ? "tab active" : "tab"}
+            onClick={() => setView("plans")}
+          >
+            Saved plans{" "}
+            <span className="count">{savedPlans.length}</span>
           </button>
         </nav>
 
-        {view === "today" ? (
+        {view === "plan" ? (
+          <DayPlanner
+            onSavePlan={savePlan}
+            initialPlan={activeSavedPlan}
+          />
+        ) : view === "today" ? (
           <>
             <section className="menu-section">
               <div className="section-heading">
@@ -329,23 +265,42 @@ export default function App() {
                   <h2>On today's menu</h2>
                   <p>Pick whichever video matches your mood.</p>
                 </div>
-                <span className="soft-note">A menu, not a checklist ✨</span>
+
+                <span className="soft-note">
+                  A menu, not a checklist ✨
+                </span>
               </div>
 
-              <div className="video-grid">
-                {todaysVideos.map((video) => (
-                  <VideoCard
-                    key={video.id}
-                    video={video}
-                    isSaved={savedVideos.some((item) => item.id === video.id)}
-                    onToggleSave={toggleSave}
-                  />
-                ))}
-              </div>
-              {todaysVideos.length === 0 && (
-                <p className="empty-state">
-                  Your menu is empty. Pick a topic below to add something back.
-                </p>
+              {loading && (
+                <p>Brewing your menu… ☕</p>
+              )}
+
+              {!loading && apiError && (
+                <p className="empty-state">{apiError}</p>
+              )}
+
+              {!loading && !apiError && (
+                <>
+                  <div className="video-grid">
+                    {todaysVideos.map((video) => (
+                      <VideoCard
+                        key={video.id}
+                        video={video}
+                        isSaved={savedVideos.some(
+                          (item) => item.id === video.id
+                        )}
+                        onToggleSave={toggleSave}
+                      />
+                    ))}
+                  </div>
+
+                  {todaysVideos.length === 0 && (
+                    <p className="empty-state">
+                      Your menu is empty. Pick a topic below to add
+                      something back.
+                    </p>
+                  )}
+                </>
               )}
             </section>
 
@@ -353,13 +308,17 @@ export default function App() {
               <section className="panel">
                 <h2>What are you curious about?</h2>
                 <p>Choose your interests to shape the menu.</p>
+
                 <div className="topic-list">
                   {topics.map((topic) => {
                     const isActive = activeTopics.includes(topic.id);
+
                     return (
                       <button
                         key={topic.id}
-                        className={`topic-chip ${isActive ? "selected" : ""}`}
+                        className={`topic-chip ${
+                          isActive ? "selected" : ""
+                        }`}
                         aria-pressed={isActive}
                         onClick={() => toggleTopic(topic.id)}
                       >
@@ -373,22 +332,32 @@ export default function App() {
               <section className="panel">
                 <h2>A tiny thought to keep</h2>
                 <p>What's one thing you discovered today?</p>
-                <label className="reflection-label" htmlFor="reflection">
+
+                <label
+                  className="reflection-label"
+                  htmlFor="reflection"
+                >
                   Your daily note
                 </label>
+
                 <textarea
                   id="reflection"
                   value={reflection}
-                  onChange={(event) => setReflection(event.target.value)}
+                  onChange={(event) =>
+                    setReflection(event.target.value)
+                  }
                   maxLength={500}
                   placeholder="Today I learned that…"
                   rows={3}
                 />
-                <span className="character-count">{reflection.length}/500</span>
+
+                <span className="character-count">
+                  {reflection.length}/500
+                </span>
               </section>
             </div>
           </>
-        ) : (
+        ) : view === "saved" ? (
           <section className="menu-section saved-section">
             <div className="section-heading">
               <div>
@@ -396,6 +365,7 @@ export default function App() {
                 <p>Good finds worth coming back to.</p>
               </div>
             </div>
+
             {savedVideos.length > 0 ? (
               <div className="video-grid">
                 {savedVideos.map((video) => (
@@ -413,6 +383,57 @@ export default function App() {
               </p>
             )}
           </section>
+        ) : view === "plans" ? (
+          <section className="menu-section saved-section">
+            <div className="section-heading">
+              <div>
+                <h2>Your saved plans</h2>
+                <p>Reopen a plan and continue where you left off.</p>
+              </div>
+            </div>
+
+            {savedPlans.length > 0 ? (
+              <div className="saved-plan-list">
+                {savedPlans.map((savedPlan) => (
+                  <article className="saved-plan-card" key={savedPlan.id}>
+                    <div>
+                      <h3>{savedPlan.name}</h3>
+                      <p>
+                        {savedPlan.plan.blocks.filter(
+                          (block) => block.kind === "task"
+                        ).length}{" "}
+                        focus blocks · {savedPlan.completed_indexes.length}{" "}
+                        completed
+                      </p>
+                    </div>
+                    <div className="saved-plan-actions">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveSavedPlan(savedPlan);
+                          setView("plan");
+                        }}
+                      >
+                        Reopen
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteSavedPlan(savedPlan.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="empty-state">
+                No saved plans yet. Generate a plan and choose “Save this plan”.
+              </p>
+            )}
+          </section>
+        ) : (
+          <p className="empty-state">This view is unavailable.</p>
         )}
 
         <footer className="footer">
@@ -420,7 +441,10 @@ export default function App() {
         </footer>
       </div>
 
-      <div className={`toast ${toast ? "visible" : ""}`} role="status">
+      <div
+        className={`toast ${toast ? "visible" : ""}`}
+        role="status"
+      >
         {toast}
       </div>
     </main>

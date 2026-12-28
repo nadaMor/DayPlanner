@@ -1,0 +1,119 @@
+
+{
+  "menus": [
+    [
+      {
+        "id": "neural-networks",
+        "meal": "BREAKFAST",
+        "emoji": "🧠",
+        "topic": "ai",
+        "topicLabel": "AI & ML",
+        "title": "But what is a neural network?",
+        "creator": "3Blue1Brown",
+        "description": "A visual introduction to the ideas behind neural networks.",
+        "duration": "19 min",
+        "url": "https://www.youtube.com/watch?v=aircAruvnKk"
+      },
+      {
+        "id": "clean-code",
+        "meal": "LUNCH",
+        "emoji": "🛠️",
+        "topic": "engineering",
+        "topicLabel": "Software engineering",
+        "title": "Make your code easier to change",
+        "creator": "ArjanCodes",
+        "description": "Explore clean code, design choices, and maintainability.",
+        "duration": "12 min",
+        "url": "https://www.youtube.com/@ArjanCodes"
+      },
+      {
+        "id": "diy-camera",
+        "meal": "DINNER",
+        "emoji": "🌼",
+        "topic": "diy",
+        "topicLabel": "Cute DIY & gadgets",
+        "title": "A tiny DIY digital camera",
+        "creator": "Creative maker inspiration",
+        "description": "Discover cute camera projects and clever handmade gadgets.",
+        "duration": "Cozy watch",
+        "url": "https://www.youtube.com/results?search_query=mewtru+DIY+digital+camera"
+      }
+    ],
+    [
+      {
+        "id": "ai-research",
+        "meal": "BREAKFAST",
+        "emoji": "✨",
+        "topic": "ai",
+        "topicLabel": "AI research",
+        "title": "AI research that makes you say wow",
+        "creator": "Two Minute Papers",
+        "description": "Discover surprising ideas from recent AI research.",
+        "duration": "Short videos",
+        "url": "https://www.youtube.com/@TwoMinutePapers"
+      },
+      {
+        "id": "url-journey",
+        "meal": "LUNCH",
+        "emoji": "⚡",
+        "topic": "engineering",
+        "topicLabel": "How software works",
+        "title": "What happens when you type a URL?",
+        "creator": "Fireship",
+        "description": "Follow the journey from your browser to a website.",
+        "duration": "Quick watch",
+        "url": "https://www.youtube.com/results?search_query=Fireship+what+happens+when+you+type+a+URL"
+      },
+      {
+        "id": "creative-code",
+        "meal": "DINNER",
+        "emoji": "🎨",
+        "topic": "creative",
+        "topicLabel": "Creative coding",
+        "title": "Turn code into something playful",
+        "creator": "Creative coding",
+        "description": "Explore interactive art, web toys, and visual experiments.",
+        "duration": "Creative break",
+        "url": "https://www.youtube.com/results?search_query=creative+coding+interactive+web+art"
+      }
+    ],
+    [
+      {
+        "id": "ml-intuition",
+        "meal": "BREAKFAST",
+        "emoji": "📊",
+        "topic": "ai",
+        "topicLabel": "AI & ML",
+        "title": "Machine learning, made intuitive",
+        "creator": "StatQuest",
+        "description": "Build your understanding of machine learning concepts.",
+        "duration": "Video menu",
+        "url": "https://www.youtube.com/@statquest"
+      },
+      {
+        "id": "database-internals",
+        "meal": "LUNCH",
+        "emoji": "🧩",
+        "topic": "engineering",
+        "topicLabel": "Backend & performance",
+        "title": "What happens inside a database?",
+        "creator": "Hussein Nasser",
+        "description": "Explore the systems and trade-offs behind backend software.",
+        "duration": "Deep dive",
+        "url": "https://www.youtube.com/@hnasr"
+      },
+      {
+        "id": "cute-gadgets",
+        "meal": "DINNER",
+        "emoji": "🤖",
+        "topic": "diy",
+        "topicLabel": "Cute DIY & gadgets",
+        "title": "Tiny gadgets worth dreaming about",
+        "creator": "DIY electronics inspiration",
+        "description": "Collect ideas for a future project of your own.",
+        "duration": "Maker inspo",
+        "url": "https://www.youtube.com/results?search_query=cute+DIY+desk+gadgets"
+      }
+    ]
+  ]
+}

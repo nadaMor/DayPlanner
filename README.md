@@ -1,75 +1,70 @@
-# React + TypeScript + Vite
+# Curio Café
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Curio Café helps you make a realistic plan for the time you have. Tell it what
+you want to do (one activity per line) and how much free time you have after
+work or other commitments. The planner uses a local Ollama model; optional
+video breaks come from the menu. Activities stay in the order you enter them
+and long activities are divided into 50-minute focus sessions. The planner
+adds five-minute reset breaks between sessions when time allows, then includes
+a video only if its listed duration fits. Any remaining time is kept as a
+flexible buffer.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### 1. Install and prepare Ollama
 
-## React Compiler
+Install [Ollama](https://ollama.com/download), start it, then download the
+default model:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+ollama pull llama3.2
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The backend expects Ollama at `http://127.0.0.1:11434`. To use another model or
+URL, set `OLLAMA_MODEL` or `OLLAMA_URL` in the backend terminal before starting
+the API.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### 2. Start the backend
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+From the project root, create the virtual environment and install dependencies
+if they are not already installed:
 
+```powershell
+python -m venv backend\.venv
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+```
+
+Then run the API:
+
+```powershell
+backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload
+```
+
+### 3. Start the frontend
+
+In another terminal:
+
+```powershell
+npm install
+npm run dev
+```
+
+The frontend uses `VITE_API_URL` from the local `.env` file. Set it to
+`http://127.0.0.1:8000` if needed.
+
+Plans and saved videos stay in browser local storage. Ollama activity estimates
+and generated relative schedules are not sent to a hosted AI service.
+
+The planner also accepts optional priority goals and fixed commitments. Priority
+goals matching activity text are moved earlier in the plan; fixed commitments
+are passed to Ollama as context for the estimate and summary.
+
+## Checks
+
+```powershell
+npm run build
+npm run lint
+Push-Location backend
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+Pop-Location
 ```
